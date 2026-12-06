@@ -1,0 +1,9 @@
+build/
+*.o
+*.obj
+*.exe
+fnaf_horror
+savegame.dat
+.vscode/
+.idea/
+.DS_Store
