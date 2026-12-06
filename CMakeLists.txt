@@ -22,7 +22,9 @@ add_executable(fnaf_horror
 target_include_directories(fnaf_horror PRIVATE include)
 target_link_libraries(fnaf_horror PRIVATE SFML::Graphics SFML::Audio SFML::Window SFML::System)
 
-if(MSVC)
+if(MINGW)
+    target_link_options(fnaf_horror PRIVATE -mwindows)
+elseif(MSVC)
     target_compile_options(fnaf_horror PRIVATE /W4)
 else()
     target_compile_options(fnaf_horror PRIVATE -Wall -Wextra -Wpedantic)
