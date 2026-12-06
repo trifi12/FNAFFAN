@@ -45,10 +45,10 @@ private:
     float panOffset_ = 0.0f;
     float lightFlickerTimer_ = 0.0f;
 
-    sf::FloatRect leftDoorBtn_{22.f, 260.f, 76.f, 52.f};
-    sf::FloatRect leftLightBtn_{22.f, 326.f, 76.f, 52.f};
-    sf::FloatRect rightDoorBtn_{1182.f, 260.f, 76.f, 52.f};
-    sf::FloatRect rightLightBtn_{1182.f, 326.f, 76.f, 52.f};
+    sf::FloatRect leftDoorBtn_{{22.f, 260.f}, {76.f, 52.f}};
+    sf::FloatRect leftLightBtn_{{22.f, 326.f}, {76.f, 52.f}};
+    sf::FloatRect rightDoorBtn_{{1182.f, 260.f}, {76.f, 52.f}};
+    sf::FloatRect rightLightBtn_{{1182.f, 326.f}, {76.f, 52.f}};
 };
 
 } // namespace fnaf

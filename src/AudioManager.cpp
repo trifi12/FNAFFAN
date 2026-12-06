@@ -1,5 +1,6 @@
 #include "AudioManager.h"
 
+#include <array>
 #include <iostream>
 
 namespace fnaf {
@@ -30,7 +31,7 @@ bool AudioManager::loadAll(const std::string& audioDir) {
 
     std::string ambientPath = audioDir + "/ambient_hum.wav";
     if (ambientMusic_.openFromFile(ambientPath)) {
-        ambientMusic_.setLoop(true);
+        ambientMusic_.setLooping(true);
         ambientMusic_.setVolume(32.f);
         ambientLoaded_ = true;
     } else {
@@ -45,29 +46,29 @@ void AudioManager::playSound(const std::string& id, float volume, float pitch) {
     auto it = buffers_.find(id);
     if (it == buffers_.end()) return;
 
-    for (auto& snd : soundPool_) {
-        if (snd.getStatus() != sf::Sound::Playing) {
-            snd.setBuffer(it->second);
-            snd.setVolume(volume);
-            snd.setPitch(pitch);
-            snd.play();
-            return;
-        }
+    activeSounds_.remove_if([](const sf::Sound& s) {
+        return s.getStatus() == sf::Sound::Status::Stopped;
+    });
+
+    if (activeSounds_.size() >= 16) {
+        activeSounds_.pop_front();
     }
-    soundPool_[0].setBuffer(it->second);
-    soundPool_[0].setVolume(volume);
-    soundPool_[0].setPitch(pitch);
-    soundPool_[0].play();
+
+    activeSounds_.emplace_back(it->second);
+    sf::Sound& snd = activeSounds_.back();
+    snd.setVolume(volume);
+    snd.setPitch(pitch);
+    snd.play();
 }
 
 void AudioManager::startAmbient() {
-    if (ambientLoaded_ && !muted_ && ambientMusic_.getStatus() != sf::Music::Playing) {
+    if (ambientLoaded_ && !muted_ && ambientMusic_.getStatus() != sf::Sound::Status::Playing) {
         ambientMusic_.play();
     }
 }
 
 void AudioManager::stopAmbient() {
-    if (ambientLoaded_ && ambientMusic_.getStatus() == sf::Music::Playing) {
+    if (ambientLoaded_ && ambientMusic_.getStatus() == sf::Sound::Status::Playing) {
         ambientMusic_.stop();
     }
 }
@@ -76,9 +77,10 @@ void AudioManager::setMuted(bool muted) {
     muted_ = muted;
     if (muted_) {
         stopAmbient();
-        for (auto& snd : soundPool_) {
+        for (auto& snd : activeSounds_) {
             snd.stop();
         }
+        activeSounds_.clear();
     } else {
         startAmbient();
     }

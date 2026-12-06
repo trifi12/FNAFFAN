@@ -2,17 +2,18 @@
 
 #include <cmath>
 #include <iostream>
+#include <optional>
 
 namespace fnaf {
 
 Game::Game()
-    : window_(sf::VideoMode(kWindowWidth, kWindowHeight),
-              "Five Nights at Starlight's (C++ / SFML)",
+    : window_(sf::VideoMode({kWindowWidth, kWindowHeight}),
+              "Five Nights at Starlight's (C++ / SFML 3)",
               sf::Style::Titlebar | sf::Style::Close),
       rng_(std::random_device{}()) {
     window_.setFramerateLimit(60);
 
-    if (!font_.loadFromFile("assets/fonts/DejaVuSans.ttf")) {
+    if (!font_.openFromFile("assets/fonts/DejaVuSans.ttf")) {
         std::cerr << "[Game] Warning: could not load assets/fonts/DejaVuSans.ttf\n";
     } else {
         fontLoaded_ = true;
@@ -139,64 +140,64 @@ void Game::handleMenuAction(MenuAction action) {
 }
 
 void Game::processEvents() {
-    sf::Event event;
-    while (window_.pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
+    while (const std::optional event = window_.pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
             window_.close();
             return;
         }
 
-        if (event.type == sf::Event::MouseMoved) {
-            sf::Vector2f pos(static_cast<float>(event.mouseMove.x),
-                             static_cast<float>(event.mouseMove.y));
+        if (const auto* mouseMoved = event->getIf<sf::Event::MouseMoved>()) {
+            sf::Vector2f pos(static_cast<float>(mouseMoved->position.x),
+                             static_cast<float>(mouseMoved->position.y));
             ui_.updateHover(pos);
         }
 
-        if (event.type == sf::Event::KeyPressed) {
-            if (event.key.code == sf::Keyboard::M) {
+        if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
+            if (keyPressed->code == sf::Keyboard::Key::M) {
                 audioManager_.setMuted(!audioManager_.isMuted());
             }
             if (screen_ == ScreenState::Playing) {
-                if (event.key.code == sf::Keyboard::Space) {
+                if (keyPressed->code == sf::Keyboard::Key::Space) {
                     cameraSystem_.toggle(powerManager_.isBlackout(), audioManager_);
                 } else if (!cameraSystem_.isOpen()) {
-                    if (event.key.code == sf::Keyboard::Q) {
+                    if (keyPressed->code == sf::Keyboard::Key::Q) {
                         office_.toggleLeftDoor(powerManager_.isBlackout(), audioManager_);
-                    } else if (event.key.code == sf::Keyboard::E) {
+                    } else if (keyPressed->code == sf::Keyboard::Key::E) {
                         office_.toggleRightDoor(powerManager_.isBlackout(), audioManager_);
-                    } else if (event.key.code == sf::Keyboard::Z) {
+                    } else if (keyPressed->code == sf::Keyboard::Key::Z) {
                         office_.toggleLeftLight(powerManager_.isBlackout(), audioManager_);
-                    } else if (event.key.code == sf::Keyboard::C) {
+                    } else if (keyPressed->code == sf::Keyboard::Key::C) {
                         office_.toggleRightLight(powerManager_.isBlackout(), audioManager_);
                     }
                 }
             }
         }
 
-        if (event.type == sf::Event::MouseButtonPressed &&
-            event.mouseButton.button == sf::Mouse::Left) {
-            sf::Vector2f pos(static_cast<float>(event.mouseButton.x),
-                             static_cast<float>(event.mouseButton.y));
+        if (const auto* mouseBtn = event->getIf<sf::Event::MouseButtonPressed>()) {
+            if (mouseBtn->button == sf::Mouse::Button::Left) {
+                sf::Vector2f pos(static_cast<float>(mouseBtn->position.x),
+                                 static_cast<float>(mouseBtn->position.y));
 
-            if (screen_ == ScreenState::MainMenu) {
-                handleMenuAction(ui_.handleMainMenuClick(pos));
-            } else if (screen_ == ScreenState::NightSelect) {
-                handleMenuAction(ui_.handleNightSelectClick(pos, player_.getHighestUnlockedNight()));
-            } else if (screen_ == ScreenState::Playing) {
-                MenuAction hudAct = ui_.handleHudClick(pos);
-                if (hudAct != MenuAction::None) {
-                    handleMenuAction(hudAct);
-                } else if (cameraSystem_.isOpen()) {
-                    cameraSystem_.handleClick(pos, audioManager_);
-                } else {
-                    office_.handleClick(pos, powerManager_.isBlackout(), audioManager_);
+                if (screen_ == ScreenState::MainMenu) {
+                    handleMenuAction(ui_.handleMainMenuClick(pos));
+                } else if (screen_ == ScreenState::NightSelect) {
+                    handleMenuAction(ui_.handleNightSelectClick(pos, player_.getHighestUnlockedNight()));
+                } else if (screen_ == ScreenState::Playing) {
+                    MenuAction hudAct = ui_.handleHudClick(pos);
+                    if (hudAct != MenuAction::None) {
+                        handleMenuAction(hudAct);
+                    } else if (cameraSystem_.isOpen()) {
+                        cameraSystem_.handleClick(pos, audioManager_);
+                    } else {
+                        office_.handleClick(pos, powerManager_.isBlackout(), audioManager_);
+                    }
+                } else if (screen_ == ScreenState::GameOver) {
+                    handleMenuAction(ui_.handleEndScreenClick(pos, false));
+                } else if (screen_ == ScreenState::NightCompleted) {
+                    handleMenuAction(ui_.handleEndScreenClick(pos, true));
+                } else if (screen_ == ScreenState::FinalVictory) {
+                    handleMenuAction(ui_.handleEndScreenClick(pos, false));
                 }
-            } else if (screen_ == ScreenState::GameOver) {
-                handleMenuAction(ui_.handleEndScreenClick(pos, false));
-            } else if (screen_ == ScreenState::NightCompleted) {
-                handleMenuAction(ui_.handleEndScreenClick(pos, true));
-            } else if (screen_ == ScreenState::FinalVictory) {
-                handleMenuAction(ui_.handleEndScreenClick(pos, false));
             }
         }
     }
@@ -325,8 +326,8 @@ void Game::render() {
                 float scale = 1.85f + (1.25f - jumpscareTimer_) * 0.55f;
                 float shakeX = std::sin(elapsedTime_ * 95.f) * 28.f;
                 float shakeY = std::cos(elapsedTime_ * 80.f) * 20.f;
-                scare.setScale(scale, scale);
-                scare.setPosition(640.f - 128.f * scale + shakeX, 360.f - 180.f * scale + shakeY);
+                scare.setScale({scale, scale});
+                scare.setPosition({640.f - 128.f * scale + shakeX, 360.f - 180.f * scale + shakeY});
                 window_.draw(scare);
             }
             break;

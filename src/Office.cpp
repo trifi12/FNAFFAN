@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace fnaf {
 
@@ -87,7 +88,6 @@ void Office::update(float dt, float mouseNormX, bool blackout) {
     if (rightDoorAnim_ < rightTarget) rightDoorAnim_ = std::min(rightTarget, rightDoorAnim_ + doorSpeed * dt);
     else if (rightDoorAnim_ > rightTarget) rightDoorAnim_ = std::max(rightTarget, rightDoorAnim_ - doorSpeed * dt);
 
-    // Subtle horizontal look-around within the office
     float targetPan = (0.5f - std::clamp(mouseNormX, 0.0f, 1.0f)) * 42.0f;
     panOffset_ += (targetPan - panOffset_) * std::min(1.0f, dt * 8.0f);
 
@@ -100,8 +100,8 @@ void Office::render(sf::RenderTarget& target,
                     bool blackout) const {
     if (textureLoaded_) {
         sf::Sprite bg(officeTexture_);
-        bg.setPosition(panOffset_, 0.f);
-        bg.setScale(1.06f, 1.0f);
+        bg.setPosition({panOffset_, 0.f});
+        bg.setScale({1.06f, 1.0f});
         if (blackout) {
             bg.setColor(sf::Color(45, 45, 58));
         }
@@ -114,55 +114,51 @@ void Office::render(sf::RenderTarget& target,
 
     const float flicker = 0.88f + 0.12f * std::sin(lightFlickerTimer_);
 
-    // Left Doorway Light & Animatronic Reveal
-    sf::FloatRect leftOpening(105.f + panOffset_ * 0.4f, 95.f, 145.f, 550.f);
+    sf::FloatRect leftOpening({105.f + panOffset_ * 0.4f, 95.f}, {145.f, 550.f});
     if (leftLightOn_ && !blackout) {
-        sf::RectangleShape glow({leftOpening.width, leftOpening.height});
-        glow.setPosition(leftOpening.left, leftOpening.top);
-        glow.setFillColor(sf::Color(220, 215, 175, static_cast<sf::Uint8>(135 * flicker)));
+        sf::RectangleShape glow(leftOpening.size);
+        glow.setPosition(leftOpening.position);
+        glow.setFillColor(sf::Color(220, 215, 175, static_cast<std::uint8_t>(135 * flicker)));
         target.draw(glow);
 
         if (leftDoorAnimatronic != nullptr) {
             sf::Sprite enemy(*leftDoorAnimatronic);
-            enemy.setPosition(leftOpening.left + 12.f, leftOpening.top + 140.f);
-            enemy.setScale(0.55f, 0.55f);
+            enemy.setPosition({leftOpening.position.x + 12.f, leftOpening.position.y + 140.f});
+            enemy.setScale({0.55f, 0.55f});
             enemy.setColor(sf::Color(230, 230, 230, 235));
             target.draw(enemy);
         }
     }
 
-    // Right Doorway Light & Animatronic Reveal
-    sf::FloatRect rightOpening(1030.f + panOffset_ * 0.4f, 95.f, 145.f, 550.f);
+    sf::FloatRect rightOpening({1030.f + panOffset_ * 0.4f, 95.f}, {145.f, 550.f});
     if (rightLightOn_ && !blackout) {
-        sf::RectangleShape glow({rightOpening.width, rightOpening.height});
-        glow.setPosition(rightOpening.left, rightOpening.top);
-        glow.setFillColor(sf::Color(220, 215, 175, static_cast<sf::Uint8>(135 * flicker)));
+        sf::RectangleShape glow(rightOpening.size);
+        glow.setPosition(rightOpening.position);
+        glow.setFillColor(sf::Color(220, 215, 175, static_cast<std::uint8_t>(135 * flicker)));
         target.draw(glow);
 
         if (rightDoorAnimatronic != nullptr) {
             sf::Sprite enemy(*rightDoorAnimatronic);
-            enemy.setPosition(rightOpening.left + 12.f, rightOpening.top + 140.f);
-            enemy.setScale(0.55f, 0.55f);
+            enemy.setPosition({rightOpening.position.x + 12.f, rightOpening.position.y + 140.f});
+            enemy.setScale({0.55f, 0.55f});
             enemy.setColor(sf::Color(230, 230, 230, 235));
             target.draw(enemy);
         }
     }
 
-    // Animated Blast Doors
     auto drawDoor = [&](const sf::FloatRect& opening, float anim) {
         if (anim <= 0.01f) return;
-        float h = opening.height * anim;
-        sf::RectangleShape door({opening.width, h});
-        door.setPosition(opening.left, opening.top);
+        float h = opening.size.y * anim;
+        sf::RectangleShape door({opening.size.x, h});
+        door.setPosition(opening.position);
         door.setFillColor(sf::Color(62, 68, 78));
         door.setOutlineThickness(3.f);
         door.setOutlineColor(sf::Color(35, 38, 44));
         target.draw(door);
 
-        // Hazard stripe at bottom edge of door
         if (h > 20.f) {
-            sf::RectangleShape stripe({opening.width, 14.f});
-            stripe.setPosition(opening.left, opening.top + h - 14.f);
+            sf::RectangleShape stripe({opening.size.x, 14.f});
+            stripe.setPosition({opening.position.x, opening.position.y + h - 14.f});
             stripe.setFillColor(sf::Color(160, 120, 28));
             target.draw(stripe);
         }
@@ -171,20 +167,19 @@ void Office::render(sf::RenderTarget& target,
     drawDoor(leftOpening, leftDoorAnim_);
     drawDoor(rightOpening, rightDoorAnim_);
 
-    // Wall Control Panels (Door & Light buttons)
-    auto drawControlBtn = [&](const sf::FloatRect& rect, bool active, sf::Color onColor, const std::string&) {
-        sf::RectangleShape box({rect.width, rect.height});
-        box.setPosition(rect.left, rect.top);
+    auto drawControlBtn = [&](const sf::FloatRect& rect, bool active, sf::Color onColor) {
+        sf::RectangleShape box(rect.size);
+        box.setPosition(rect.position);
         box.setFillColor(blackout ? sf::Color(25, 25, 30) : (active ? onColor : sf::Color(55, 60, 68)));
         box.setOutlineThickness(2.5f);
         box.setOutlineColor(sf::Color(140, 150, 165));
         target.draw(box);
     };
 
-    drawControlBtn(leftDoorBtn_, leftDoorClosed_, sf::Color(185, 45, 45), "DOOR");
-    drawControlBtn(leftLightBtn_, leftLightOn_, sf::Color(210, 195, 75), "LIGHT");
-    drawControlBtn(rightDoorBtn_, rightDoorClosed_, sf::Color(185, 45, 45), "DOOR");
-    drawControlBtn(rightLightBtn_, rightLightOn_, sf::Color(210, 195, 75), "LIGHT");
+    drawControlBtn(leftDoorBtn_, leftDoorClosed_, sf::Color(185, 45, 45));
+    drawControlBtn(leftLightBtn_, leftLightOn_, sf::Color(210, 195, 75));
+    drawControlBtn(rightDoorBtn_, rightDoorClosed_, sf::Color(185, 45, 45));
+    drawControlBtn(rightLightBtn_, rightLightOn_, sf::Color(210, 195, 75));
 }
 
 } // namespace fnaf

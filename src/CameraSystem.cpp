@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace fnaf {
 
@@ -29,15 +30,14 @@ bool CameraSystem::loadAssets(const std::string& textureDir, const sf::Font&) {
         ok = false;
     }
 
-    // Camera map layout (bottom-right radar panel)
-    mapButtons_[static_cast<size_t>(CameraId::ShowStage)]    = {965.f, 405.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::DiningArea)]   = {965.f, 455.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::Backstage)]    = {860.f, 455.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::PirateCove)]   = {860.f, 505.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::WestHall)]     = {910.f, 560.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::SupplyCloset)] = {810.f, 560.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::EastHall)]     = {1025.f, 560.f, 90.f, 38.f};
-    mapButtons_[static_cast<size_t>(CameraId::Kitchen)]      = {1075.f, 480.f, 90.f, 38.f};
+    mapButtons_[static_cast<size_t>(CameraId::ShowStage)]    = {{965.f, 405.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::DiningArea)]   = {{965.f, 455.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::Backstage)]    = {{860.f, 455.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::PirateCove)]   = {{860.f, 505.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::WestHall)]     = {{910.f, 560.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::SupplyCloset)] = {{810.f, 560.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::EastHall)]     = {{1025.f, 560.f}, {90.f, 38.f}};
+    mapButtons_[static_cast<size_t>(CameraId::Kitchen)]      = {{1075.f, 480.f}, {90.f, 38.f}};
 
     return ok;
 }
@@ -128,7 +128,6 @@ void CameraSystem::render(sf::RenderTarget& target,
     roomBg.setColor(sf::Color(200, 215, 210));
     target.draw(roomBg);
 
-    // Render animatronics currently in this room (except Kitchen which is Audio Only)
     if (currentCam_ != CameraId::Kitchen) {
         std::vector<const Animatronic*> present;
         for (const auto& a : animatronics) {
@@ -141,75 +140,69 @@ void CameraSystem::render(sf::RenderTarget& target,
             if (!tex) continue;
             sf::Sprite sprite(*tex);
             float spacing = 220.f;
-            float startX = 640.f - ((present.size() - 1) * spacing * 0.5f) - 100.f;
-            sprite.setPosition(startX + i * spacing, 220.f);
-            sprite.setScale(0.78f, 0.78f);
+            float startX = 640.f - ((static_cast<float>(present.size()) - 1.f) * spacing * 0.5f) - 100.f;
+            sprite.setPosition({startX + static_cast<float>(i) * spacing, 220.f});
+            sprite.setScale({0.78f, 0.78f});
             sprite.setColor(sf::Color(180, 195, 190, 235));
             target.draw(sprite);
         }
     } else {
-        sf::Text disabledText("- CAMERA DISABLED / AUDIO ONLY -", font, 28);
+        sf::Text disabledText(font, "- CAMERA DISABLED / AUDIO ONLY -", 28);
         disabledText.setFillColor(sf::Color(210, 210, 210));
-        disabledText.setPosition(365.f, 330.f);
+        disabledText.setPosition({365.f, 330.f});
         target.draw(disabledText);
     }
 
-    // CRT Static Overlay
     sf::Sprite noise(staticTexture_);
-    noise.setScale(4.0f, 4.0f);
-    noise.setPosition(0.f, std::fmod(staticScroll_, 16.f) - 8.f);
-    sf::Uint8 staticAlpha = (switchStaticTimer_ > 0.0f) ? 215 : 65;
+    noise.setScale({4.0f, 4.0f});
+    noise.setPosition({0.f, std::fmod(staticScroll_, 16.f) - 8.f});
+    std::uint8_t staticAlpha = (switchStaticTimer_ > 0.0f) ? 215 : 65;
     noise.setColor(sf::Color(255, 255, 255, staticAlpha));
     target.draw(noise);
 
-    // CRT Monitor Border & Scanline Frame
     sf::RectangleShape frame({1240.f, 680.f});
-    frame.setPosition(20.f, 20.f);
+    frame.setPosition({20.f, 20.f});
     frame.setFillColor(sf::Color::Transparent);
     frame.setOutlineThickness(4.f);
     frame.setOutlineColor(sf::Color(180, 200, 190, 160));
     target.draw(frame);
 
-    // REC Indicator
     if (static_cast<int>(recBlinkTimer_ * 2.0f) % 2 == 0) {
         sf::CircleShape dot(10.f);
         dot.setFillColor(sf::Color(225, 45, 45));
-        dot.setPosition(46.f, 44.f);
+        dot.setPosition({46.f, 44.f});
         target.draw(dot);
     }
-    sf::Text recLabel("REC", font, 20);
+    sf::Text recLabel(font, "REC", 20);
     recLabel.setFillColor(sf::Color::White);
-    recLabel.setPosition(74.f, 40.f);
+    recLabel.setPosition({74.f, 40.f});
     target.draw(recLabel);
 
-    // Current Room Label
-    sf::Text roomTitle(getCameraName(currentCam_), font, 22);
+    sf::Text roomTitle(font, getCameraName(currentCam_), 22);
     roomTitle.setFillColor(sf::Color(220, 240, 225));
-    roomTitle.setPosition(46.f, 80.f);
+    roomTitle.setPosition({46.f, 80.f});
     target.draw(roomTitle);
 
-    // Camera Map Background Box
     sf::RectangleShape mapPanel({440.f, 235.f});
-    mapPanel.setPosition(785.f, 385.f);
+    mapPanel.setPosition({785.f, 385.f});
     mapPanel.setFillColor(sf::Color(10, 14, 18, 205));
     mapPanel.setOutlineThickness(2.f);
     mapPanel.setOutlineColor(sf::Color(110, 130, 140));
     target.draw(mapPanel);
 
-    // Map Buttons
     for (size_t i = 0; i < mapButtons_.size(); ++i) {
         CameraId cid = static_cast<CameraId>(i);
         bool selected = (cid == currentCam_);
-        sf::RectangleShape btn({mapButtons_[i].width, mapButtons_[i].height});
-        btn.setPosition(mapButtons_[i].left, mapButtons_[i].top);
+        sf::RectangleShape btn(mapButtons_[i].size);
+        btn.setPosition(mapButtons_[i].position);
         btn.setFillColor(selected ? sf::Color(70, 155, 95) : sf::Color(38, 44, 52));
         btn.setOutlineThickness(2.f);
         btn.setOutlineColor(selected ? sf::Color(180, 255, 195) : sf::Color(120, 130, 140));
         target.draw(btn);
 
-        sf::Text code("CAM " + getCameraCode(cid), font, 14);
+        sf::Text code(font, "CAM " + getCameraCode(cid), 14);
         code.setFillColor(sf::Color::White);
-        code.setPosition(mapButtons_[i].left + 14.f, mapButtons_[i].top + 10.f);
+        code.setPosition({mapButtons_[i].position.x + 14.f, mapButtons_[i].position.y + 10.f});
         target.draw(code);
     }
 }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SFML/Audio.hpp>
-#include <array>
+#include <list>
 #include <string>
 #include <unordered_map>
 
@@ -21,7 +21,7 @@ public:
 
 private:
     std::unordered_map<std::string, sf::SoundBuffer> buffers_;
-    std::array<sf::Sound, 12> soundPool_;
+    std::list<sf::Sound> activeSounds_;
     sf::Music ambientMusic_;
     bool ambientLoaded_ = false;
     bool muted_ = false;

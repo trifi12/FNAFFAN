@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup MSYS2 (UCRT64 + SFML)
+      - name: Setup MSYS2 (UCRT64 + SFML 3)
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -37,7 +37,7 @@ jobs:
           mkdir -p dist/FNAF_Starlights
           cp build/fnaf_horror.exe dist/FNAF_Starlights/
           cp -r assets dist/FNAF_Starlights/
-          ldd build/fnaf_horror.exe | grep '/ucrt64/bin/' | awk '{print $3}' | xargs -I{} cp {} dist/FNAF_Starlights/
+          ldd build/fnaf_horror.exe | awk '/\/ucrt64\/bin\// {print $3}' | xargs -r -I{} cp {} dist/FNAF_Starlights/
 
       - name: Upload Playable Windows Build
         uses: actions/upload-artifact@v4

@@ -1,35 +1,35 @@
 #include "UI.h"
 
 #include <cmath>
-#include <iomanip>
+#include <cstdint>
 #include <sstream>
 
 namespace fnaf {
 
 void UI::init(const sf::Font&) {
     mainMenuButtons_.clear();
-    mainMenuButtons_.push_back({{90.f, 310.f, 290.f, 52.f}, "New Game (Night 1)", true, false});
-    mainMenuButtons_.push_back({{90.f, 378.f, 290.f, 52.f}, "Continue", true, false});
-    mainMenuButtons_.push_back({{90.f, 446.f, 290.f, 52.f}, "Select Night", true, false});
-    mainMenuButtons_.push_back({{90.f, 514.f, 290.f, 52.f}, "Quit", true, false});
+    mainMenuButtons_.push_back({{{90.f, 310.f}, {290.f, 52.f}}, "New Game (Night 1)", true, false});
+    mainMenuButtons_.push_back({{{90.f, 378.f}, {290.f, 52.f}}, "Continue", true, false});
+    mainMenuButtons_.push_back({{{90.f, 446.f}, {290.f, 52.f}}, "Select Night", true, false});
+    mainMenuButtons_.push_back({{{90.f, 514.f}, {290.f, 52.f}}, "Quit", true, false});
 
     nightSelectButtons_.clear();
     for (int i = 0; i < 5; ++i) {
         nightSelectButtons_.push_back({
-            {440.f, 210.f + i * 68.f, 400.f, 52.f},
+            {{440.f, 210.f + static_cast<float>(i) * 68.f}, {400.f, 52.f}},
             "Night " + std::to_string(i + 1),
             true,
             false
         });
     }
 
-    backButton_      = {{90.f, 610.f, 220.f, 48.f}, "Back to Menu", true, false};
-    retryButton_     = {{390.f, 440.f, 230.f, 54.f}, "Retry Night", true, false};
-    nextNightButton_ = {{390.f, 440.f, 230.f, 54.f}, "Next Night", true, false};
-    endMenuButton_   = {{660.f, 440.f, 230.f, 54.f}, "Main Menu", true, false};
+    backButton_      = {{{90.f, 610.f}, {220.f, 48.f}}, "Back to Menu", true, false};
+    retryButton_     = {{{390.f, 440.f}, {230.f, 54.f}}, "Retry Night", true, false};
+    nextNightButton_ = {{{390.f, 440.f}, {230.f, 54.f}}, "Next Night", true, false};
+    endMenuButton_   = {{{660.f, 440.f}, {230.f, 54.f}}, "Main Menu", true, false};
 
-    muteHudButton_   = {{1110.f, 20.f, 140.f, 34.f}, "Mute: OFF", true, false};
-    camToggleBar_    = {{340.f, 662.f, 600.f, 42.f}, "MONITOR [SPACE]", true, false};
+    muteHudButton_   = {{{1110.f, 20.f}, {140.f, 34.f}}, "Mute: OFF", true, false};
+    camToggleBar_    = {{{340.f, 662.f}, {600.f, 42.f}}, "MONITOR [SPACE]", true, false};
 }
 
 void UI::updateHover(const sf::Vector2f& mousePos) {
@@ -75,8 +75,8 @@ MenuAction UI::handleHudClick(const sf::Vector2f& mousePos) const {
 }
 
 void UI::drawButton(sf::RenderTarget& target, const sf::Font& font, const UIButton& btn, sf::Color accent) const {
-    sf::RectangleShape box({btn.bounds.width, btn.bounds.height});
-    box.setPosition(btn.bounds.left, btn.bounds.top);
+    sf::RectangleShape box(btn.bounds.size);
+    box.setPosition(btn.bounds.position);
     if (!btn.enabled) {
         box.setFillColor(sf::Color(25, 28, 34, 180));
         box.setOutlineColor(sf::Color(55, 60, 70));
@@ -90,13 +90,13 @@ void UI::drawButton(sf::RenderTarget& target, const sf::Font& font, const UIButt
     box.setOutlineThickness(2.f);
     target.draw(box);
 
-    sf::Text text(btn.label, font, 20);
+    sf::Text text(font, btn.label, 20);
     text.setFillColor(btn.enabled ? sf::Color::White : sf::Color(110, 115, 125));
     sf::FloatRect tb = text.getLocalBounds();
-    text.setPosition(
-        btn.bounds.left + (btn.bounds.width - tb.width) * 0.5f - tb.left,
-        btn.bounds.top + (btn.bounds.height - tb.height) * 0.5f - tb.top
-    );
+    text.setPosition({
+        btn.bounds.position.x + (btn.bounds.size.x - tb.size.x) * 0.5f - tb.position.x,
+        btn.bounds.position.y + (btn.bounds.size.y - tb.size.y) * 0.5f - tb.position.y
+    });
     target.draw(text);
 }
 
@@ -105,39 +105,37 @@ void UI::renderMainMenu(sf::RenderTarget& target, const sf::Font& font, int high
     bg.setFillColor(sf::Color(10, 12, 18));
     target.draw(bg);
 
-    // Subtle horror scanlines
     for (int y = 0; y < 720; y += 6) {
         sf::RectangleShape line({1280.f, 2.f});
-        line.setPosition(0.f, static_cast<float>(y));
+        line.setPosition({0.f, static_cast<float>(y)});
         line.setFillColor(sf::Color(0, 0, 0, 60));
         target.draw(line);
     }
 
-    sf::Text title("FIVE NIGHTS AT STARLIGHT'S", font, 48);
+    sf::Text title(font, "FIVE NIGHTS AT STARLIGHT'S", 48);
     title.setStyle(sf::Text::Bold);
     title.setFillColor(sf::Color(225, 235, 245));
-    title.setPosition(90.f, 110.f);
+    title.setPosition({90.f, 110.f});
     target.draw(title);
 
-    sf::Text subtitle("SECURITY ARCHIVE // NIGHT SHIFT SURVIVAL", font, 20);
+    sf::Text subtitle(font, "SECURITY ARCHIVE // NIGHT SHIFT SURVIVAL", 20);
     subtitle.setFillColor(sf::Color(160, 70, 80));
-    subtitle.setPosition(92.f, 175.f);
+    subtitle.setPosition({92.f, 175.f});
     target.draw(subtitle);
 
-    sf::Text unlocked("Highest Unlocked Night: " + std::to_string(highestUnlocked) + " / 5", font, 18);
+    sf::Text unlocked(font, "Highest Unlocked Night: " + std::to_string(highestUnlocked) + " / 5", 18);
     unlocked.setFillColor(sf::Color(150, 180, 210));
-    unlocked.setPosition(92.f, 235.f);
+    unlocked.setPosition({92.f, 235.f});
     target.draw(unlocked);
 
     for (const auto& btn : mainMenuButtons_) {
         drawButton(target, font, btn, sf::Color(165, 55, 65));
     }
 
-    // Flickering warning text on right side
-    sf::Uint8 flickerAlpha = static_cast<sf::Uint8>(140 + 80 * std::sin(timeSec * 5.0f));
-    sf::Text warn("CONTROLS:\n[A / D] or Mouse: Look\n[Q / E]: Left / Right Door\n[Z / C]: Left / Right Light\n[SPACE]: Security Monitor\n[M]: Mute Audio", font, 18);
+    std::uint8_t flickerAlpha = static_cast<std::uint8_t>(140 + 80 * std::sin(timeSec * 5.0f));
+    sf::Text warn(font, "CONTROLS:\n[A / D] or Mouse: Look\n[Q / E]: Left / Right Door\n[Z / C]: Left / Right Light\n[SPACE]: Security Monitor\n[M]: Mute Audio", 18);
     warn.setFillColor(sf::Color(190, 200, 215, flickerAlpha));
-    warn.setPosition(760.f, 320.f);
+    warn.setPosition({760.f, 320.f});
     target.draw(warn);
 }
 
@@ -146,10 +144,10 @@ void UI::renderNightSelect(sf::RenderTarget& target, const sf::Font& font, int h
     bg.setFillColor(sf::Color(12, 14, 20));
     target.draw(bg);
 
-    sf::Text title("SELECT NIGHT", font, 40);
+    sf::Text title(font, "SELECT NIGHT", 40);
     title.setStyle(sf::Text::Bold);
     title.setFillColor(sf::Color::White);
-    title.setPosition(485.f, 95.f);
+    title.setPosition({485.f, 95.f});
     target.draw(title);
 
     for (int i = 0; i < 5; ++i) {
@@ -174,40 +172,38 @@ void UI::renderGameplayHUD(sf::RenderTarget& target,
                            bool cameraOpen,
                            bool muted,
                            bool blackout) const {
-    // Top-right Time & Night
     std::ostringstream timeStr;
     timeStr << displayHour << ":00 AM";
-    sf::Text clockText(timeStr.str(), font, 30);
+    sf::Text clockText(font, timeStr.str(), 30);
     clockText.setStyle(sf::Text::Bold);
     clockText.setFillColor(sf::Color::White);
-    clockText.setPosition(1105.f, 65.f);
+    clockText.setPosition({1105.f, 65.f});
     target.draw(clockText);
 
-    sf::Text nightText("Night " + std::to_string(night), font, 20);
+    sf::Text nightText(font, "Night " + std::to_string(night), 20);
     nightText.setFillColor(sf::Color(195, 205, 220));
-    nightText.setPosition(1145.f, 105.f);
+    nightText.setPosition({1145.f, 105.f});
     target.draw(nightText);
 
     UIButton muteBtn = muteHudButton_;
     muteBtn.label = muted ? "Mute: ON" : "Mute: OFF";
     drawButton(target, font, muteBtn, sf::Color(110, 125, 145));
 
-    // Bottom-left Power & Usage Meter
     int pInt = static_cast<int>(std::ceil(powerPercent));
-    sf::Text powerText("Power left: " + std::to_string(pInt) + "%", font, 22);
+    sf::Text powerText(font, "Power left: " + std::to_string(pInt) + "%", 22);
     powerText.setStyle(sf::Text::Bold);
     powerText.setFillColor(pInt <= 15 ? sf::Color(245, 80, 80) : sf::Color::White);
-    powerText.setPosition(34.f, 628.f);
+    powerText.setPosition({34.f, 628.f});
     target.draw(powerText);
 
-    sf::Text usageLabel("Usage:", font, 20);
+    sf::Text usageLabel(font, "Usage:", 20);
     usageLabel.setFillColor(sf::Color(210, 215, 225));
-    usageLabel.setPosition(34.f, 666.f);
+    usageLabel.setPosition({34.f, 666.f});
     target.draw(usageLabel);
 
     for (int i = 0; i < 5; ++i) {
         sf::RectangleShape bar({22.f, 22.f});
-        bar.setPosition(112.f + i * 28.f, 666.f);
+        bar.setPosition({112.f + static_cast<float>(i) * 28.f, 666.f});
         if (i < usageLevel) {
             sf::Color c = (i < 2) ? sf::Color(60, 200, 90)
                         : (i < 4) ? sf::Color(235, 195, 55)
@@ -233,15 +229,15 @@ void UI::renderGameOver(sf::RenderTarget& target, const sf::Font& font, const st
     bg.setFillColor(sf::Color(18, 6, 8));
     target.draw(bg);
 
-    sf::Text title("GAME OVER", font, 60);
+    sf::Text title(font, "GAME OVER", 60);
     title.setStyle(sf::Text::Bold);
     title.setFillColor(sf::Color(225, 45, 55));
-    title.setPosition(445.f, 180.f);
+    title.setPosition({445.f, 180.f});
     target.draw(title);
 
-    sf::Text reason("Caught by " + killerName + " on Night " + std::to_string(night), font, 24);
+    sf::Text reason(font, "Caught by " + killerName + " on Night " + std::to_string(night), 24);
     reason.setFillColor(sf::Color(220, 200, 200));
-    reason.setPosition(415.f, 280.f);
+    reason.setPosition({415.f, 280.f});
     target.draw(reason);
 
     drawButton(target, font, retryButton_, sf::Color(185, 55, 65));
@@ -253,15 +249,15 @@ void UI::renderNightCompleted(sf::RenderTarget& target, const sf::Font& font, in
     bg.setFillColor(sf::Color(10, 14, 22));
     target.draw(bg);
 
-    sf::Text title("6:00 AM", font, 68);
+    sf::Text title(font, "6:00 AM", 68);
     title.setStyle(sf::Text::Bold);
     title.setFillColor(sf::Color(135, 245, 165));
-    title.setPosition(485.f, 180.f);
+    title.setPosition({485.f, 180.f});
     target.draw(title);
 
-    sf::Text sub("Night " + std::to_string(completedNight) + " Completed!", font, 28);
+    sf::Text sub(font, "Night " + std::to_string(completedNight) + " Completed!", 28);
     sub.setFillColor(sf::Color::White);
-    sub.setPosition(485.f, 285.f);
+    sub.setPosition({485.f, 285.f});
     target.draw(sub);
 
     drawButton(target, font, nextNightButton_, sf::Color(70, 175, 105));
@@ -273,15 +269,15 @@ void UI::renderFinalVictory(sf::RenderTarget& target, const sf::Font& font) cons
     bg.setFillColor(sf::Color(10, 16, 26));
     target.draw(bg);
 
-    sf::Text title("SHIFT COMPLETED - YOU SURVIVED!", font, 46);
+    sf::Text title(font, "SHIFT COMPLETED - YOU SURVIVED!", 46);
     title.setStyle(sf::Text::Bold);
     title.setFillColor(sf::Color(245, 215, 95));
-    title.setPosition(220.f, 180.f);
+    title.setPosition({220.f, 180.f});
     target.draw(title);
 
-    sf::Text sub("You survived all 5 nights at Starlight Pizzeria & Arcade.\nYour final paycheck is ready.", font, 24);
+    sf::Text sub(font, "You survived all 5 nights at Starlight Pizzeria & Arcade.\nYour final paycheck is ready.", 24);
     sub.setFillColor(sf::Color(215, 225, 235));
-    sub.setPosition(310.f, 275.f);
+    sub.setPosition({310.f, 275.f});
     target.draw(sub);
 
     UIButton playAgain = retryButton_;

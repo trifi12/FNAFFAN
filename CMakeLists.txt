@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(SFML 2.5 COMPONENTS graphics audio window system REQUIRED)
+find_package(SFML 3 COMPONENTS Graphics Audio Window System REQUIRED)
 
 add_executable(fnaf_horror
     src/main.cpp
@@ -20,7 +20,7 @@ add_executable(fnaf_horror
 )
 
 target_include_directories(fnaf_horror PRIVATE include)
-target_link_libraries(fnaf_horror PRIVATE sfml-graphics sfml-audio sfml-window sfml-system)
+target_link_libraries(fnaf_horror PRIVATE SFML::Graphics SFML::Audio SFML::Window SFML::System)
 
 if(MSVC)
     target_compile_options(fnaf_horror PRIVATE /W4)
@@ -28,7 +28,6 @@ else()
     target_compile_options(fnaf_horror PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-# Copy assets next to the built executable
 add_custom_command(TARGET fnaf_horror POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:fnaf_horror>/assets
