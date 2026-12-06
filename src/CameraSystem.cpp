@@ -142,7 +142,7 @@ void CameraSystem::render(sf::RenderTarget& target,
             float spacing = 220.f;
             float startX = 640.f - ((static_cast<float>(present.size()) - 1.f) * spacing * 0.5f) - 100.f;
             sprite.setPosition({startX + static_cast<float>(i) * spacing, 220.f});
-            sprite.setScale({0.78f, 0.78f});
+            sprite.setScale({0.62f, 0.62f});
             sprite.setColor(sf::Color(180, 195, 190, 235));
             target.draw(sprite);
         }

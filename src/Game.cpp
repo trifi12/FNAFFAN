@@ -32,48 +32,48 @@ void Game::initAnimatronics() {
 
     animatronics_.emplace_back(
         AnimatronicId::Volt,
-        "Volt the Cyber-Lynx",
+        "Barnaby the Brass Bear",
         DoorSide::Right,
         std::vector<CameraId>{
             CameraId::ShowStage, CameraId::DiningArea, CameraId::EastHall
         },
         5.0f
     );
-    animatronics_.back().loadTexture("assets/textures/volt.png");
+    animatronics_.back().loadTexture("assets/textures/barnaby.png");
 
     animatronics_.emplace_back(
         AnimatronicId::Rusty,
-        "Rusty the Clockwork Bear",
+        "Bramble the Cobalt Hare",
         DoorSide::Left,
         std::vector<CameraId>{
             CameraId::ShowStage, CameraId::DiningArea, CameraId::Backstage, CameraId::WestHall
         },
-        5.5f
+        4.8f
     );
-    animatronics_.back().loadTexture("assets/textures/rusty.png");
+    animatronics_.back().loadTexture("assets/textures/bramble.png");
 
     animatronics_.emplace_back(
         AnimatronicId::Echo,
-        "Echo the Marionette Fox",
+        "Vex the Crimson Fox",
         DoorSide::Left,
         std::vector<CameraId>{
             CameraId::PirateCove, CameraId::WestHall
         },
         4.2f
     );
-    animatronics_.back().loadTexture("assets/textures/echo.png");
+    animatronics_.back().loadTexture("assets/textures/vex.png");
 
     animatronics_.emplace_back(
         AnimatronicId::Clank,
-        "Clank the Chef-Bot",
+        "Pippa the Cyber-Hen",
         DoorSide::Right,
         std::vector<CameraId>{
             CameraId::ShowStage, CameraId::DiningArea, CameraId::Kitchen,
             CameraId::SupplyCloset, CameraId::EastHall
         },
-        6.0f
+        5.5f
     );
-    animatronics_.back().loadTexture("assets/textures/clank.png");
+    animatronics_.back().loadTexture("assets/textures/pippa.png");
 }
 
 void Game::startNight(int night) {
@@ -270,7 +270,7 @@ void Game::update(float dt) {
         office_.update(dt, 0.5f, true);
         blackoutTimer_ -= dt;
         if (blackoutTimer_ <= 0.0f) {
-            triggerJumpscare(animatronics_[1].getName(), animatronics_[1].getTexture());
+            triggerJumpscare(animatronics_[0].getName(), animatronics_[0].getTexture());
         }
     } else if (screen_ == ScreenState::Jumpscare) {
         jumpscareTimer_ -= dt;
@@ -323,11 +323,11 @@ void Game::render() {
             window_.draw(flash);
             if (jumpscareTexture_ != nullptr) {
                 sf::Sprite scare(*jumpscareTexture_);
-                float scale = 1.85f + (1.25f - jumpscareTimer_) * 0.55f;
+                float scale = 1.35f + (1.25f - jumpscareTimer_) * 0.45f;
                 float shakeX = std::sin(elapsedTime_ * 95.f) * 28.f;
                 float shakeY = std::cos(elapsedTime_ * 80.f) * 20.f;
                 scare.setScale({scale, scale});
-                scare.setPosition({640.f - 128.f * scale + shakeX, 360.f - 180.f * scale + shakeY});
+                scare.setPosition({640.f - 192.f * scale + shakeX, 360.f - 220.f * scale + shakeY});
                 window_.draw(scare);
             }
             break;

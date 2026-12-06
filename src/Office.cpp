@@ -124,7 +124,7 @@ void Office::render(sf::RenderTarget& target,
         if (leftDoorAnimatronic != nullptr) {
             sf::Sprite enemy(*leftDoorAnimatronic);
             enemy.setPosition({leftOpening.position.x + 12.f, leftOpening.position.y + 140.f});
-            enemy.setScale({0.55f, 0.55f});
+            enemy.setScale({0.42f, 0.42f});
             enemy.setColor(sf::Color(230, 230, 230, 235));
             target.draw(enemy);
         }
@@ -140,7 +140,7 @@ void Office::render(sf::RenderTarget& target,
         if (rightDoorAnimatronic != nullptr) {
             sf::Sprite enemy(*rightDoorAnimatronic);
             enemy.setPosition({rightOpening.position.x + 12.f, rightOpening.position.y + 140.f});
-            enemy.setScale({0.55f, 0.55f});
+            enemy.setScale({0.42f, 0.42f});
             enemy.setColor(sf::Color(230, 230, 230, 235));
             target.draw(enemy);
         }
