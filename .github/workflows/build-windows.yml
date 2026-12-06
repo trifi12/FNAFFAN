@@ -1,0 +1,46 @@
+name: Build Windows Executable (.exe)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSYS2 (UCRT64 + SFML)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sfml
+
+      - name: Configure and Build
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Package Portable .exe + DLLs + Assets
+        run: |
+          mkdir -p dist/FNAF_Starlights
+          cp build/fnaf_horror.exe dist/FNAF_Starlights/
+          cp -r assets dist/FNAF_Starlights/
+          ldd build/fnaf_horror.exe | grep '/ucrt64/bin/' | awk '{print $3}' | xargs -I{} cp {} dist/FNAF_Starlights/
+
+      - name: Upload Playable Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FNAF_Starlights_Windows_EXE
+          path: dist/FNAF_Starlights
